@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="hu"><head><meta charset="utf-8">
+<title>Csillagkvíz · مسابقة النجوم</title>
+<meta name="claude:search" content="A colorful animated trivia game in Hungarian and Arabic for phones. Pick a topic (animals, space, food, world), play alone or two players taking turns on one device, and collect stars.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--a:#3b1c5a;--b:#a23b72;--card:#fff8fc;--ink:#2c1244;--gold:#ffc94a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--a:#170a2b;--b:#4c1d52;--card:#2a1740;--ink:#fbeaff;color-scheme:dark}}
+:root[data-theme=dark]{--a:#170a2b;--b:#4c1d52;--card:#2a1740;--ink:#fbeaff;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background:linear-gradient(160deg,var(--a),var(--b),#1b7f8c);color:#fff;font:500 18px/1.4 'Baloo Bhaijaan 2',system-ui,sans-serif;text-align:center}
+main{position:relative;z-index:1;max-width:460px;margin:auto;padding:14px}
+h1{margin:6px 0;font-size:2.4rem;font-weight:800;color:var(--gold);text-shadow:0 4px 0 #0004}
+button,input{font:inherit;border:0;border-radius:18px;padding:12px;box-sizing:border-box;width:100%;margin:6px 0;background:var(--card);color:var(--ink);box-shadow:0 5px 0 #0004}
+button{cursor:pointer;font-weight:800;transition:transform .15s}
+button:active{transform:scale(.95)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid button{margin:0}
+.big{font-size:3rem;display:block;animation:bob 2.5s ease-in-out infinite}
+.sel{outline:4px solid var(--gold)}
+.go{background:var(--gold);color:#2c1244;font-size:1.3rem}
+.hero{font-size:6rem;animation:bob 2.5s ease-in-out infinite}
+.in{animation:in .5s cubic-bezier(.2,1.4,.4,1) both}
+.ok{background:#35c98a!important;color:#062b1c!important;animation:pop .5s}
+.no{background:#ff6b7d!important;color:#3b0510!important;animation:shake .4s}
+.bar{height:12px;background:#fff3;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);transition:width .5s}
+.sky{position:fixed;bottom:-40px;font-size:22px;opacity:.6;animation:up linear infinite;pointer-events:none}
+.cf{position:fixed;top:-20px;font-size:22px;z-index:5;animation:fall 2.6s ease-in forwards;pointer-events:none}
+@keyframes bob{50%{transform:translateY(-10px) rotate(4deg)}}
+@keyframes in{from{opacity:0;transform:translateY(30px) scale(.9)}}
+@keyframes pop{50%{transform:scale(1.08)}}
+@keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+@keyframes up{to{transform:translateY(-110vh) rotate(360deg)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(500deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main id="app"></main>
+<script>
+const UI={
+hu:{title:'Csillagkvíz',pick:'Válassz témát!',one:'Egyedül',two:'Kihívás ketten',name:'Neved',make:'Új kihívás',join:'Belépek',code:'Kihíváskód',share:'Küldd el ezt a kódot:',wait:'Várakozás a másikra…',noroom:'Hibás kód.',tell:'Küldd el a pontszámodat a másiknak!',neterr:'Nem sikerült. Be kell jelentkezned, és írási hozzáférés kell az oldalhoz.',noname:'Írd be a neved.',start:'Kezdjük!',next:'Tovább',again:'Új játék',p1:'1. játékos',p2:'2. játékos',turn:'Te jössz:',yes:'Ügyes! ⭐',nope:'Majdnem!',end:'Vége!',tie:'Döntetlen! 🤝',won:'nyert!',t:['Állatok','Űr','Ételek','Világ']},
+ar:{title:'مسابقة النجوم',pick:'اختاري الموضوع!',one:'لاعب واحد',two:'تحدٍّ بين لاعبين',name:'اسمك',make:'تحدٍّ جديد',join:'دخول',code:'رمز التحدي',share:'أرسلي هذا الرمز:',wait:'بانتظار اللاعب الآخر…',noroom:'الرمز غير صحيح.',tell:'أرسلي نتيجتك إلى اللاعب الآخر!',neterr:'لم ينجح الأمر. يجب تسجيل الدخول والحصول على إذن الكتابة في الصفحة.',noname:'اكتبي اسمك.',start:'هيا نبدأ!',next:'التالي',again:'لعبة جديدة',p1:'اللاعب ١',p2:'اللاعب ٢',turn:'الدور على:',yes:'أحسنت! ⭐',nope:'كادت تكون صحيحة!',end:'انتهت اللعبة!',tie:'تعادل! 🤝',won:'هو الفائز!',t:['الحيوانات','الفضاء','الطعام','العالم']}};
+// [emoji, hu question, hu answers (first correct), ar question, ar answers]
+const Q=[[
+['🏃','Melyik a leggyorsabb szárazföldi állat?','Gepárd|Oroszlán|Ló','ما أسرع حيوان على اليابسة؟','الفهد|الأسد|الحصان'],
+['🐙','Hány szíve van a polipnak?','Három|Egy|Kettő','كم قلبًا للأخطبوط؟','ثلاثة|واحد|اثنان'],
+['🌊','Melyik a legnagyobb állat?','Kék bálna|Elefánt|Cápa','ما أكبر حيوان؟','الحوت الأزرق|الفيل|القرش'],
+['🧊','Melyik madár nem tud repülni?','Pingvin|Sas|Galamb','أي طائر لا يستطيع الطيران؟','البطريق|النسر|الحمامة'],
+['🦒','Hány nyakcsigolyája van a zsiráfnak?','7|20|33','كم فقرة في رقبة الزرافة؟','٧|٢٠|٣٣'],
+['🐼','Mit eszik leginkább az óriáspanda?','Bambuszt|Halat|Mézet','ماذا تأكل الباندا العملاقة غالبًا؟','الخيزران|السمك|العسل']],[
+['🔴','Melyik a vörös bolygó?','Mars|Vénusz|Jupiter','ما هو الكوكب الأحمر؟','المريخ|الزهرة|المشتري'],
+['🪐','Melyik a legnagyobb bolygó?','Jupiter|Szaturnusz|Föld','ما أكبر كوكب؟','المشتري|زحل|الأرض'],
+['☀️','Mi a Nap?','Csillag|Bolygó|Hold','ما هي الشمس؟','نجم|كوكب|قمر'],
+['👩‍🚀','Mikor járt először ember a Holdon?','1969|1959|1989','متى مشى الإنسان على القمر أول مرة؟','١٩٦٩|١٩٥٩|١٩٨٩'],
+['🔥','Melyik bolygó van legközelebb a Naphoz?','Merkúr|Vénusz|Mars','ما أقرب كوكب إلى الشمس؟','عطارد|الزهرة|المريخ'],
+['💫','Melyik bolygó híres a látványos gyűrűiről?','Szaturnusz|Mars|Merkúr','أي كوكب مشهور بحلقاته الجميلة؟','زحل|المريخ|عطارد']],[
+['🥣','Mi a humusz fő alapanyaga?','Csicseriborsó|Lencse|Rizs','ما المكوّن الأساسي في الحمص بالطحينة؟','الحمص|العدس|الأرز'],
+['🍣','Melyik országból származik a szusi?','Japán|Olaszország|Mexikó','من أي بلد يأتي السوشي؟','اليابان|إيطاليا|المكسيك'],
+['🍫','Miből készül a csokoládé?','Kakaóbab|Kávébab|Vanília','مم تُصنع الشوكولاتة؟','حبوب الكاكاو|حبوب القهوة|الفانيليا'],
+['🍲','Mi adja a gulyás piros színét?','Paprika|Sáfrány|Fahéj','ما الذي يعطي حساء الغولاش لونه الأحمر؟','الفلفل الأحمر|الزعفران|القرفة'],
+['🌴','Milyen fán terem a datolya?','Pálma|Olajfa|Fügefa','على أي شجرة ينمو التمر؟','النخلة|الزيتون|التين'],
+['🍕','Melyik ország a pizza hazája?','Olaszország|Franciaország|Görögország','ما موطن البيتزا؟','إيطاليا|فرنسا|اليونان']],[
+['🏰','Mi Magyarország fővárosa?','Budapest|Debrecen|Szeged','ما عاصمة المجر؟','بودابست|دبرتسن|سيغد'],
+['🐫','Melyik országban vannak a gízai piramisok?','Egyiptom|Marokkó|Irak','في أي بلد أهرامات الجيزة؟','مصر|المغرب|العراق'],
+['🌏','Melyik a legnagyobb óceán?','Csendes-óceán|Atlanti-óceán|Indiai-óceán','ما أكبر محيط؟','الهادئ|الأطلسي|الهندي'],
+['🗼','Melyik városban áll az Eiffel-torony?','Párizs|Róma|London','في أي مدينة برج إيفل؟','باريس|روما|لندن'],
+['🏜️','Melyik országban található Petra?','Jordánia|Libanon|Tunézia','في أي بلد تقع البتراء؟','الأردن|لبنان|تونس'],
+['🇯🇵','Mi Japán fővárosa?','Tokió|Kiotó|Oszaka','ما عاصمة اليابان؟','طوكيو|كيوتو|أوساكا']]];
+const ICON=['🦊','🚀','🍓','🌍'],app=document.getElementById('app');
+let L='hu',topic=0,players=1,G=null,db=null,uid=null,nm='',cd='',err='',room='',others={},stop=null,lastKey='';
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rng=a=>()=>{a=(a*16807)%2147483647;return a/2147483647};
+function home(){G=null;room='';err='';draw()}
+function challenge(isNew){
+ const c=isNew?String((topic+1)*1000+Math.floor(Math.random()*1000)):cd.trim();
+ if(!/^[1-4]\d{3}$/.test(c)){err='noroom';return draw()}
+ err='';room=c;topic=+c[0]-1;
+ const R=rng(+c*7919+13);R();R();R();
+ G={list:Q[topic].map(x=>[R(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),i:0,score:[0,0],order:mix([0,1,2]),picked:null};draw();
+}
+const mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const btn=(f,t,c='')=>`<button class="${c}" onclick="${f}">${t}</button>`;
+function setLang(l){L=l;document.documentElement.lang=l;document.documentElement.dir=l=='ar'?'rtl':'ltr';draw()}
+function start(){G={list:mix(Q[topic]),i:0,score:[0,0],order:mix([0,1,2]),picked:null};draw()}
+function pick(k){
+ if(G.picked!==null)return;
+ G.picked=k;if(k==0){G.score[0]++;rain(['⭐','✨','🌸'],18)}draw();
+}
+function next(){G.i++;G.picked=null;G.order=mix([0,1,2]);if(G.i==G.list.length)rain(['🎉','⭐','🌸','💜'],50);draw()}
+function rain(set,n){for(let i=0;i<n;i++){const e=document.createElement('span');e.className='cf';e.textContent=set[i%set.length];e.style.left=Math.random()*95+'vw';e.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),3400)}}
+function draw(){
+ const u=UI[L],top=`<div class="grid" dir="ltr">${btn("setLang('hu')",'Magyar',L=='hu'?'sel':'')}${btn("setLang('ar')",'العربية',L=='ar'?'sel':'')}</div>`;
+ const scores=()=>`⭐ ${G.score[0]}`;
+ if(!G){app.innerHTML=top+`<h1>${u.title}</h1><p>${u.pick}</p><div class="grid">${u.t.map((t,i)=>btn(`topic=${i};draw()`,`<span class="big" style="animation-delay:-${i*.6}s">${ICON[i]}</span>${t}`,topic==i?'sel':'')).join('')}</div><p></p><div class="grid">${btn('players=1;draw()',u.one,players==1?'sel':'')}${btn('players=2;draw()',u.two,players==2?'sel':'')}</div>`+(players==1?btn('start()',u.start,'go'):
+  `${btn('challenge(true)',u.make,'go')}<input placeholder="${u.code}" inputmode="numeric" maxlength="4" value="${esc(cd)}" oninput="cd=this.value">${btn('challenge(false)',u.join)}`)+(err?`<p>${u[err]}</p>`:'');return}
+ const invite=room?`<p>${u.share} <b style="font-size:1.8rem;color:var(--gold)">${room}</b></p>`:'';
+ if(G.i==G.list.length){
+  const a=G.score[0];
+  app.innerHTML=top+`<div class="hero">🏆</div><h1>${u.end}</h1><h2>⭐ ${a} / ${G.list.length}</h2>`+(room?invite+`<p>${u.tell}</p>`:'')+btn('home()',u.again,'go');return}
+ const q=G.list[G.i],o=L=='hu'?1:3,ans=q[o+1].split('|'),done=G.picked!==null,key=room+G.i+L+done,fresh=key!==lastKey,anim=done||!fresh?'':'in';lastKey=key;
+ app.innerHTML=top+`<p>${scores()}</p><div class="bar"><i style="width:${(G.i+(done?1:0))/G.list.length*100}%"></i></div>`+invite+
+  `<div class="hero">${q[0]}</div><h2 class="${anim}">${q[o]}</h2>`+
+  G.order.map((k,n)=>`<button class="${done?(k==0?'ok':k==G.picked?'no':''):anim}" style="animation-delay:${done?0:n*.1}s" onclick="pick(${k})">${ans[k]}</button>`).join('')+
+  (done?`<p>${G.picked==0?u.yes:u.nope}</p>`+btn('next()',u.next,'go'):'')+(err?`<p>${u[err]}</p>`:'');
+}
+for(let i=0;i<14;i++){const e=document.createElement('span');e.className='sky';e.textContent=['✨','🌙','⭐','🌸','🦋'][i%5];e.style.cssText=`left:${i*7}vw;animation-duration:${9+i%6*2}s;animation-delay:-${i*1.7}s`;document.body.appendChild(e)}
+draw();
+</script></body></html>
